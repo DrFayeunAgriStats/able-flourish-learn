@@ -17,8 +17,8 @@
   <section id="home">
     <div class="hero"><h1 tabindex="-1">Ready to practise?</h1><p>Choose an activity. Take it at your own pace.</p></div>
     <div class="activities">
-      <a class="activity maths-card" href="#maths"><span class="illustration" aria-hidden="true"><b>+</b><b>−</b></span><span class="card-copy"><strong>Maths Club</strong><span>Add and subtract with tens and ones.</span></span></a>
-      <a class="activity reading-card" href="#reading"><span class="illustration" aria-hidden="true"><b>m</b><b>a</b><b>t</b></span><span class="card-copy"><strong>Reading Club</strong><span>Put letter sounds together to read words.</span></span></a>
+      <a class="activity maths-card" href="#maths"><span class="illustration" aria-hidden="true"><b>+</b><b>−</b></span><span class="card-copy"><strong>Maths Club</strong><span>Add and subtract up to 60.</span></span></a>
+      <a class="activity reading-card" href="#reading"><span class="illustration" aria-hidden="true"><b>m</b><b>a</b><b>t</b></span><span class="card-copy"><strong>Reading Club</strong><span>Blend sounds, spell words and read sentences.</span></span></a>
       <a class="activity clock-card" href="./clock/"><span class="illustration" aria-hidden="true"><i class="clock-art"></i></span><span class="card-copy"><strong>Clock Club</strong><span>Move the hands and learn to tell the time.</span></span></a>
     </div>
   </section>
@@ -30,8 +30,9 @@
         <label>Choose a lesson
           <select id="math-level">
             <option value="bridge">Crossing 10</option>
-            <option value="within">Tens and ones</option>
-            <option value="two">Two-digit practice</option>
+            <option value="within">Tens and ones to 30</option>
+            <option value="two">Two-digit practice to 60</option>
+            <option value="regroup">Regrouping to 60</option>
           </select>
         </label>
         <button class="quiet" id="math-help">Hear instructions</button>
@@ -59,13 +60,23 @@
     <h1 tabindex="-1">Reading Club</h1>
     <div class="lesson reading-lesson">
       <div class="toolbar">
-        <p class="progress" id="reading-progress"></p>
+        <label>Choose a lesson
+          <select id="reading-level">
+            <option value="shortA">Short a · mat</option>
+            <option value="shortI">Short i · sit</option>
+            <option value="shortO">Short o · pot</option>
+            <option value="shortE">Short e · pen</option>
+            <option value="shortU">Short u · sun</option>
+            <option value="sentences">Read short sentences</option>
+          </select>
+        </label>
         <button class="quiet" id="reading-help">Hear instructions</button>
       </div>
       <div class="reading-body">
+        <p class="progress" id="reading-progress"></p>
         <h2 id="reading-title"></h2>
         <p id="reading-instructions"></p>
-        <div class="letters" id="letters" aria-label="Word letters"></div>
+        <div class="letters" id="letters"></div>
         <div id="reading-choices" class="choices" hidden></div>
         <div class="button-row">
           <button id="say-sounds" class="quiet">Play sounds slowly</button>

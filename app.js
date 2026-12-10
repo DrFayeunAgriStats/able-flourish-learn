@@ -1,3 +1,5 @@
+import { maths, reading } from './lessons.js';
+
 const byId = id => document.getElementById(id);
 const sections = ['home', 'maths', 'reading'];
 let currentSection;
@@ -80,11 +82,6 @@ function finishChoices(container, correctButton) {
   correctButton.classList.add('correct-choice');
 }
 
-const maths = {
-  bridge: [[8,5],[13,-5],[7,6],[15,-7],[9,4],[16,-9]],
-  within: [[14,3],[17,-4],[11,6],[18,-5],[12,5],[16,-3]],
-  two: [[24,13],[37,-15],[32,25],[59,-23],[41,36],[68,-45]]
-};
 let mathIndex = 0;
 let moved = 0;
 let modelShown = false;
@@ -166,7 +163,8 @@ function mathQuestion(focus = false) {
   byId('math-next').hidden = true;
   message('math-feedback');
   showModel();
-  const options = [result, result + 1, result - 1];
+  const options = [result, result + 1, result - 1]
+    .map((value, index) => value > 60 ? result - 2 : value < 0 && index !== 0 ? result + 2 : value);
   const rotation = (mathIndex + Math.floor(Math.random() * 3)) % 3;
   const container = byId('math-choices');
   choiceButtons(container, options.slice(rotation).concat(options.slice(0, rotation)), (value, button) => {
@@ -203,78 +201,129 @@ byId('math-next').addEventListener('click', () => {
 });
 byId('math-help').addEventListener('click', () => playClips(['math-help']));
 
-const reading = [
-  {word:'mat', clips:['m','a','t']},
-  {word:'sat', clips:['s','a','t']},
-  {word:'Sam', clips:['s','a','m']},
-  {word:'sat', options:['mat','sat','Sam']},
-  {word:'Sam', options:['Sam','sat','mat']}
-];
 let readingIndex = 0;
-let letterTiles = [];
+
+const readingModes = {
+  blend: {
+    title: 'Blend the sounds',
+    instruction: 'Tap the letters to hear the sounds. Say them together, then hear the word.',
+    audio: 'reading-help',
+    play: 'Hear the word'
+  },
+  match: {
+    title: 'Find the word you hear',
+    instruction: 'Listen to the word. Tap the word you heard.',
+    audio: 'reading-test',
+    play: 'Listen to the word',
+    retry: 'Listen again. Pay attention to the sounds in the word.'
+  },
+  spell: {
+    title: 'Find the missing letter',
+    instruction: 'Listen to the word. Tap the letter that fills the gap.',
+    audio: 'spelling-help',
+    play: 'Listen to the word',
+    retry: 'Try again. Say the word slowly to hear the missing sound.'
+  },
+  sentence: {
+    title: 'Read the sentence aloud',
+    instruction: 'Read each word, then read the whole sentence. Listen when you are ready.',
+    audio: 'sentence-help',
+    play: 'Hear the sentence'
+  },
+  understand: {
+    title: 'Answer a question',
+    instruction: 'Read the sentence. Listen to the question or read it below.',
+    audio: 'comprehension-help',
+    play: 'Hear the question',
+    retry: 'Read the sentence again, then try another answer.'
+  }
+};
+
+function currentReading() {
+  return reading[byId('reading-level').value];
+}
+
+function showReadingNext() {
+  const last = readingIndex === currentReading().length - 1;
+  byId('reading-next').textContent = last ? 'Practise again' : 'Next exercise';
+  byId('reading-next').hidden = false;
+}
 
 function readingQuestion(focus = false) {
   stopAudio();
-  const step = reading[readingIndex];
-  const isCheck = Boolean(step.options);
+  const lesson = currentReading();
+  const step = lesson[readingIndex];
+  const mode = readingModes[step.kind];
   const letters = byId('letters');
   const choices = byId('reading-choices');
-  choices.hidden = !isCheck;
-  letters.hidden = isCheck;
-  byId('reading-progress').textContent = 'Exercise ' + (readingIndex + 1) + ' of ' + reading.length;
-  byId('reading-title').textContent = isCheck ? 'Find the word you hear' : 'Blend the sounds';
-  byId('reading-instructions').textContent = isCheck
-    ? 'Listen to the word. Tap the word you heard.'
-    : 'Tap the letters to hear the sounds. Say the sounds together before you hear the word.';
-  byId('say-sounds').hidden = isCheck;
-  byId('say-word').textContent = isCheck ? 'Listen to the word' : 'Hear the word';
+  choices.hidden = !step.options;
+  choices.classList.toggle('sentence-choices', step.kind === 'understand');
+  letters.hidden = step.kind === 'match';
+  byId('reading-progress').textContent = 'Exercise ' + (readingIndex + 1) + ' of ' + lesson.length;
+  byId('reading-title').textContent = mode.title;
+  byId('reading-instructions').textContent = step.question || mode.instruction;
+  byId('say-sounds').hidden = step.kind !== 'blend';
+  byId('say-word').textContent = mode.play;
   byId('reading-next').hidden = true;
   message('reading-feedback');
   letters.replaceChildren();
-  letterTiles = [];
-  if (isCheck) {
-    choiceButtons(choices, step.options, (value, button) => {
-      if (value !== step.word) {
-        message('reading-feedback', 'Try again. Listen to the first and last sounds.', 'retry');
-        return;
-      }
-      finishChoices(choices, button);
-      const last = readingIndex === reading.length - 1;
-      message('reading-feedback', last ? 'You found it. You finished the reading lesson!' : 'You found it!', 'good');
-      byId('reading-next').textContent = last ? 'Practise again' : 'Next word';
-      byId('reading-next').hidden = false;
-      byId('reading-next').focus();
-    });
-  } else {
-    letterTiles = [...step.word].map((letter, index) => {
+
+  if (step.kind === 'blend') {
+    letters.append(...Array.from(step.text, (letter, index) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.textContent = letter;
       button.setAttribute('aria-label', 'Play the sound for ' + letter);
-      button.addEventListener('click', () => playClips([step.clips[index]], [button]));
+      button.addEventListener('click', () => playClips([step.sounds[index]], [button]));
       return button;
-    });
-    letters.append(...letterTiles);
+    }));
+  } else if (!letters.hidden) {
+    const text = document.createElement('p');
+    text.className = 'reading-line';
+    text.textContent = step.text;
+    letters.append(text);
   }
+
+  if (step.options) {
+    choiceButtons(choices, step.options, (value, button) => {
+      if (value !== step.answer) {
+        message('reading-feedback', mode.retry, 'retry');
+        return;
+      }
+      if (step.kind === 'spell') letters.firstElementChild.textContent = step.word;
+      finishChoices(choices, button);
+      const last = readingIndex === lesson.length - 1;
+      message('reading-feedback', last ? 'Well done! You finished this lesson.' : 'You got it!', 'good');
+      showReadingNext();
+      byId('reading-next').focus();
+    });
+  }
+
   if (focus) {
     byId('reading-title').tabIndex = -1;
     byId('reading-title').focus();
   }
 }
-byId('say-sounds').addEventListener('click', () => playClips([reading[readingIndex].word.toLowerCase() + '-sounds']));
+byId('reading-level').addEventListener('change', () => {
+  readingIndex = 0;
+  readingQuestion();
+});
+byId('say-sounds').addEventListener('click', () => {
+  const step = currentReading()[readingIndex];
+  playClips([step.audio + '-sounds']);
+});
 byId('say-word').addEventListener('click', () => {
-  const step = reading[readingIndex];
-  playClips([step.word.toLowerCase()]);
-  if (!step.options) {
-    byId('reading-next').textContent = 'Next word';
-    byId('reading-next').hidden = false;
-  }
+  const step = currentReading()[readingIndex];
+  playClips([step.audio]);
+  if (!step.options) showReadingNext();
 });
 byId('reading-next').addEventListener('click', () => {
-  readingIndex = (readingIndex + 1) % reading.length;
+  readingIndex = (readingIndex + 1) % currentReading().length;
   readingQuestion(true);
 });
-byId('reading-help').addEventListener('click', () => playClips([reading[readingIndex].options ? 'reading-test' : 'reading-help']));
+byId('reading-help').addEventListener('click', () => {
+  playClips([readingModes[currentReading()[readingIndex].kind].audio]);
+});
 
 let installPrompt;
 window.addEventListener('beforeinstallprompt', event => {
@@ -292,7 +341,7 @@ byId('install').addEventListener('click', async () => {
   }
 });
 window.addEventListener('appinstalled', () => { byId('install').hidden = true; });
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(error => console.warn('Offline setup failed', error));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', {type:'module'}).catch(error => console.warn('Offline setup failed', error));
 
 mathQuestion();
 readingQuestion();
