@@ -1,6 +1,6 @@
 import { readingAudio } from './lessons.js';
 
-const cacheName = 'af-learn-2';
+const cacheName = 'af-learn-3';
 const assets = [
   './', './index.html', './style.css', './app.js', './lessons.js', './manifest.webmanifest',
   './clock/', './icon-192.png', './icon-512.png',

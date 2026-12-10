@@ -3,3 +3,5 @@
 @media(max-width:670px){.activities{grid-template-columns:1fr}.activity{grid-template-columns:112px 1fr;grid-template-rows:1fr;min-height:114px}.illustration{gap:4px}.illustration b{width:29px;height:37px;font-size:1.25rem}.math-body{grid-template-columns:1fr}.clock-art{transform:scale(.72)}.toolbar,.math-body,.reading-body{padding:15px}}@media(prefers-reduced-motion:reduce){.activity{transition:none}}
 
 .reading-line{color:var(--ink);font-size:clamp(1.55rem,5vw,2.2rem);font-weight:800;overflow-wrap:anywhere}.choices.sentence-choices{grid-template-columns:1fr}
+
+.reading-overview{margin:-6px 0 18px;font-weight:700}

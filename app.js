@@ -202,6 +202,10 @@ byId('math-next').addEventListener('click', () => {
 byId('math-help').addEventListener('click', () => playClips(['math-help']));
 
 let readingIndex = 0;
+const readingLevels = Object.keys(reading);
+const readingLevel = byId('reading-level');
+const exerciseCount = Object.values(reading).reduce((total, lesson) => total + lesson.length, 0);
+byId('reading-overview').textContent = readingLevels.length + ' lessons · ' + exerciseCount + ' exercises';
 
 const readingModes = {
   blend: {
@@ -240,13 +244,22 @@ const readingModes = {
 };
 
 function currentReading() {
-  return reading[byId('reading-level').value];
+  return reading[readingLevel.value];
+}
+
+function nextReadingLevel() {
+  return readingLevels[readingLevels.indexOf(readingLevel.value) + 1];
 }
 
 function showReadingNext() {
   const last = readingIndex === currentReading().length - 1;
-  byId('reading-next').textContent = last ? 'Practise again' : 'Next exercise';
-  byId('reading-next').hidden = false;
+  const nextLevel = nextReadingLevel();
+  const button = byId('reading-next');
+  button.textContent = last
+    ? nextLevel ? 'Next lesson' : 'Start again'
+    : 'Next exercise';
+  button.hidden = false;
+  byId('reading-repeat').hidden = !last;
 }
 
 function readingQuestion(focus = false) {
@@ -259,12 +272,14 @@ function readingQuestion(focus = false) {
   choices.hidden = !step.options;
   choices.classList.toggle('sentence-choices', step.kind === 'understand');
   letters.hidden = step.kind === 'match';
-  byId('reading-progress').textContent = 'Exercise ' + (readingIndex + 1) + ' of ' + lesson.length;
+  byId('reading-progress').textContent = 'Lesson ' + (readingLevels.indexOf(readingLevel.value) + 1)
+    + ' of ' + readingLevels.length + ' · Exercise ' + (readingIndex + 1) + ' of ' + lesson.length;
   byId('reading-title').textContent = mode.title;
   byId('reading-instructions').textContent = step.question || mode.instruction;
   byId('say-sounds').hidden = step.kind !== 'blend';
   byId('say-word').textContent = mode.play;
   byId('reading-next').hidden = true;
+  byId('reading-repeat').hidden = true;
   message('reading-feedback');
   letters.replaceChildren();
 
@@ -304,7 +319,7 @@ function readingQuestion(focus = false) {
     byId('reading-title').focus();
   }
 }
-byId('reading-level').addEventListener('change', () => {
+readingLevel.addEventListener('change', () => {
   readingIndex = 0;
   readingQuestion();
 });
@@ -318,7 +333,15 @@ byId('say-word').addEventListener('click', () => {
   if (!step.options) showReadingNext();
 });
 byId('reading-next').addEventListener('click', () => {
-  readingIndex = (readingIndex + 1) % currentReading().length;
+  readingIndex++;
+  if (readingIndex === currentReading().length) {
+    readingLevel.value = nextReadingLevel() || readingLevels[0];
+    readingIndex = 0;
+  }
+  readingQuestion(true);
+});
+byId('reading-repeat').addEventListener('click', () => {
+  readingIndex = 0;
   readingQuestion(true);
 });
 byId('reading-help').addEventListener('click', () => {

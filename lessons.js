@@ -5,18 +5,23 @@ export const maths = {
   regroup: [[27,8], [34,-6], [28,17], [43,-18], [36,19], [52,-27], [39,21], [60,-24], [48,12], [55,-29]]
 };
 
-function wordLesson(words, missing, alternatives) {
-  const [first, second, last] = words;
-  const word = first.toLowerCase();
-  const letters = Array.from(word);
+function wordLesson(words, spelling) {
   return [
     ...words.map(text => ({kind:'blend', text, audio:text.toLowerCase(), sounds:[...text.toLowerCase()]})),
-    {kind:'match', audio:second.toLowerCase(), answer:second, options:[last, first, second]},
-    {
-      kind:'spell', audio:word, word:first,
-      text:letters.map((letter, index) => index === missing ? '_' : letter).join(''),
-      answer:letters[missing], options:alternatives
-    }
+    ...words.map((answer, index) => {
+      const distractors = words.filter(word => word !== answer);
+      distractors.splice((index + 1) % words.length, 0, answer);
+      return {kind:'match', audio:answer.toLowerCase(), answer, options:distractors};
+    }),
+    ...words.map((word, index) => {
+      const [missing, options] = spelling[index];
+      const letters = Array.from(word.toLowerCase());
+      return {
+        kind:'spell', word, audio:word.toLowerCase(),
+        text:letters.map((letter, position) => position === missing ? '_' : letter).join(''),
+        answer:letters[missing], options
+      };
+    })
   ];
 }
 
@@ -28,11 +33,21 @@ function sentence(text, id, question, answer, options) {
 }
 
 export const reading = {
-  shortA: wordLesson(['mat', 'sat', 'Sam'], 0, ['t', 'm', 's']),
-  shortI: wordLesson(['sit', 'pin', 'tin'], 1, ['i', 'a', 'o']),
-  shortO: wordLesson(['pot', 'top', 'cot'], 0, ['t', 'c', 'p']),
-  shortE: wordLesson(['pen', 'net', 'ten'], 1, ['a', 'e', 'i']),
-  shortU: wordLesson(['sun', 'cup', 'cut'], 2, ['t', 'p', 'n']),
+  shortA: wordLesson(['mat', 'sat', 'Sam'], [
+    [0, ['t','m','s']], [1, ['a','i','o']], [2, ['p','t','m']]
+  ]),
+  shortI: wordLesson(['sit', 'pin', 'tin'], [
+    [1, ['i','a','o']], [0, ['t','p','s']], [2, ['t','m','n']]
+  ]),
+  shortO: wordLesson(['pot', 'top', 'cot'], [
+    [0, ['t','c','p']], [1, ['o','e','u']], [2, ['p','t','n']]
+  ]),
+  shortE: wordLesson(['pen', 'net', 'ten'], [
+    [1, ['a','e','i']], [2, ['t','n','p']], [0, ['n','p','t']]
+  ]),
+  shortU: wordLesson(['sun', 'cup', 'cut'], [
+    [2, ['t','p','n']], [1, ['u','i','o']], [0, ['p','c','s']]
+  ]),
   sentences: [
     ...sentence('Sam sat on a mat.', 'sam-on-mat', 'What did Sam sit on?', 'A mat', ['A mat', 'A cot', 'A pot']),
     ...sentence('Pat can tap a tin.', 'pat-and-tin', 'What can Pat tap?', 'A tin', ['A cup', 'A pen', 'A tin']),
