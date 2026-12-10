@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e9efff">
+<title>Clock Club · Learn to tell time</title>
+<style>
+:root{color-scheme:light;--ink:#19234b;--muted:#4b5677;--blue:#354bbb;--sky:#e9efff;--orange:#ad3e1a;--line:#dbe2f5;--white:#fff;font:16px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--sky);color:var(--ink)}button,input,select{font:inherit}button,select{cursor:pointer}button{color:inherit}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #253eb4;outline-offset:3px}[hidden]{display:none!important}
+.back-link{grid-column:1/-1;font-weight:750;color:#354bbb;text-underline-offset:4px;margin-bottom:12px;display:inline-block}main{width:min(1080px,calc(100% - 32px));margin:auto;padding:32px 0 40px}header{display:flex;align-items:center;gap:15px;margin-bottom:24px}.mark{background:#ffe090;border:2px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);width:58px;height:58px;display:grid;place-items:center;flex:none}.mark i{width:29px;height:29px;border:2px solid;border-radius:50%;position:relative}.mark i::before,.mark i::after{content:"";position:absolute;background:var(--ink);left:50%;top:50%;border-radius:2px}.mark i::before{height:9px;width:2px;transform:translate(-50%,-100%)}.mark i::after{height:2px;width:7px}h1,h2,p{margin:0}h1{font-size:clamp(2rem,5vw,3.05rem);letter-spacing:-.065em;line-height:1.03;font-weight:950}header p{color:var(--muted);margin-top:3px}
+nav{display:flex;gap:6px;background:#d9e3ff;border-radius:18px;padding:6px;margin-bottom:18px;width:max-content;max-width:100%}nav button{border:0;background:transparent;border-radius:13px;padding:10px 15px;font-weight:750;min-height:44px}nav button[aria-pressed=true]{background:white;box-shadow:0 2px 3px #19234b16;color:#2a3eac}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}.card{background:var(--white);border:1px solid var(--line);border-radius:26px;box-shadow:0 6px 0 #d4dff9}.board{padding:clamp(12px,3vw,27px);display:grid;justify-items:center;gap:16px}.panel{padding:clamp(18px,3vw,26px);display:grid;gap:15px}h2{font-size:clamp(1.42rem,3.4vw,1.8rem);line-height:1.13;letter-spacing:-.035em}.instruction,.note{color:var(--muted)}
+.dial{width:min(100%,424px);aspect-ratio:1;position:relative;isolation:isolate;container-type:inline-size;border-radius:50%;background:#fffdf5;box-shadow:inset 0 0 0 6px #3349b7,inset 0 0 0 11px #e5eaff,0 7px 0 #dbe3ff;user-select:none}.tick,.number,.minute-label,.hand,.pin{position:absolute;left:50%;top:50%}.tick{width:.47%;height:1.55%;background:#a0acc5;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-43.3cqw);border-radius:5px}.tick.major{background:#37466d;width:.85%;height:2.9%}.number,.minute-label{transform:translate(-50%,-50%);pointer-events:none;line-height:1}.number{font-size:7.8cqw;font-weight:850}.minute-label{font-size:3.35cqw;font-weight:800;color:var(--orange);background:#fff0db;border-radius:8px;padding:1cqw}.hand{width:44px;transform:translate(-50%,-100%) rotate(var(--angle));transform-origin:50% 100%;border:none;padding:0;background:transparent;touch-action:none;cursor:grab}.hand:active{cursor:grabbing}.hand:disabled{cursor:default}.hand::before{content:"";position:absolute;top:0;bottom:-10px;left:50%;transform:translateX(-50%);border-radius:20px;background:var(--hand-color);width:var(--hand-width)}.hour{height:24%;--hand-color:var(--blue);--hand-width:3.3cqw;z-index:2}.minute{height:35%;--hand-color:#da582b;--hand-width:2.05cqw;z-index:1}.pin{z-index:3;width:5%;aspect-ratio:1;background:var(--ink);border:3px solid white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.legend{display:flex;gap:9px 16px;justify-content:center;flex-wrap:wrap;font-weight:700;font-size:.91rem}.legend span{display:inline-flex;align-items:center;gap:6px}.sample{width:21px;height:7px;border-radius:6px;background:var(--blue)}.sample.long{width:29px;background:#da582b;height:4px}
+.readout,.target{padding:12px 15px;border-radius:16px;background:#edf0ff}.digital{display:block;font-size:2.1rem;letter-spacing:-.04em;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.13}.words{color:var(--muted)}.target{font-size:1.26rem;font-weight:800}.guide{display:flex;align-items:center;gap:9px;font-weight:650;min-height:44px}.guide input{width:22px;height:22px;margin:0;accent-color:var(--blue)}
+.adjust{display:grid;grid-template-columns:1fr 1fr;gap:8px}.adjust div{background:#f3f5fb;border-radius:14px;padding:8px;text-align:center}.adjust strong{display:block;font-size:.93rem;margin-bottom:4px}.adjust button,.examples button,.choices button,.primary,.secondary{min-height:44px;border-radius:11px;font-weight:750;border:1px solid #c9d3ee;background:white;padding:8px 11px}.adjust button{min-width:45px}.adjust button:hover,.examples button:hover,.choices button:hover,.secondary:hover{background:#edf0ff}.primary{background:#354bbb;border-color:#354bbb;color:white}.primary:hover{background:#293c9e}.examples,.actions{display:flex;gap:7px;flex-wrap:wrap}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.question-tools{display:grid;gap:12px}.level{display:grid;gap:5px;font-weight:700}select{width:100%;min-height:44px;border-radius:11px;border:1px solid #c9d3ee;padding:6px 10px;background:white;color:var(--ink)}.score{font-size:.92rem;font-weight:700;color:var(--muted)}.feedback{font-weight:700;color:var(--ink)}.feedback:empty{display:none}.correct{color:#116347}.retry{color:#97381b}.choices button:disabled,.adjust button:disabled{cursor:default;opacity:.7}
+@media(max-width:760px){main{padding-top:22px}.layout{grid-template-columns:1fr}.dial{width:min(100%,370px)}}
+@media(max-width:370px){nav{width:100%}nav button{padding-inline:7px;flex:1}.adjust button{min-width:40px;padding-inline:7px}}
+</style>
+</head>
+<body>
+<main>
+  <a class="back-link" href="../#home">All activities</a>
+  <header><span class="mark" aria-hidden="true"><i></i></span><div><h1>Clock Club</h1><p>Learn to tell the time.</p></div></header>
+  <nav aria-label="Clock activities">
+    <button type="button" data-mode="explore" aria-pressed="true">Explore</button>
+    <button type="button" data-mode="read" aria-pressed="false">Read it</button>
+    <button type="button" data-mode="set" aria-pressed="false">Set it</button>
+  </nav>
+  <div class="layout">
+    <section class="card board" aria-label="Analogue clock">
+      <div class="dial" id="dial">
+        <div id="face" aria-hidden="true"></div>
+        <button type="button" class="hand minute" id="minute" aria-label="Minute hand. Use arrow keys to move it."></button>
+        <button type="button" class="hand hour" id="hour" aria-label="Hour hand. Use arrow keys to move it."></button>
+        <span class="pin" aria-hidden="true"></span>
+      </div>
+      <div class="legend"><span><i class="sample"></i>Short hour hand</span><span><i class="sample long"></i>Long minute hand</span></div>
+    </section>
+    <section class="card panel" aria-labelledby="heading">
+      <h2 id="heading">Move the hands</h2>
+      <p class="instruction" id="instruction">Drag either hand or use the buttons. Watch how the short hand moves as the minutes pass.</p>
+      <div class="readout" id="readout"><output id="digital" class="digital" aria-live="off"></output><span id="words" class="words"></span></div>
+      <div class="target" id="target" hidden></div>
+      <div class="adjust" id="adjust">
+        <div><strong>Hours</strong><button type="button" data-change="-60" aria-label="One hour back">−1</button> <button type="button" data-change="60" aria-label="One hour forward">+1</button></div>
+        <div><strong>Minutes</strong><button type="button" data-change="-1" aria-label="Minutes back">−<span class="step">1</span></button> <button type="button" data-change="1" aria-label="Minutes forward">+<span class="step">1</span></button></div>
+      </div>
+      <div class="examples" id="examples" aria-label="Example times">
+        <button type="button" data-time="180">O’clock</button>
+        <button type="button" data-time="195">Quarter past</button>
+        <button type="button" data-time="210">Half past</button>
+        <button type="button" data-time="225">Quarter to</button>
+      </div>
+      <div class="question-tools" id="practice" hidden>
+        <label class="level">Practice level
+          <select id="level"><option value="60">O’clock</option><option value="15">Half hours and quarters</option><option value="5">Five-minute times</option><option value="1">Any minute</option></select>
+        </label>
+        <div class="choices" id="choices" aria-label="Answer choices" hidden></div>
+        <div class="actions">
+          <button type="button" class="primary" id="check" hidden>Check my clock</button>
+          <button type="button" class="secondary" id="next">New question</button>
+        </div>
+        <p class="feedback" id="feedback" role="status"></p>
+        <p class="score" id="score">Correct answers · 0</p>
+      </div>
+      <label class="guide"><input type="checkbox" id="guide" checked> Show the five-minute numbers</label>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const dial = byId('dial');
+const face = byId('face');
+const hourHand = byId('hour');
+const minuteHand = byId('minute');
+const level = byId('level');
+const choices = byId('choices');
+const feedback = byId('feedback');
+const check = byId('check');
+const next = byId('next');
+const guide = byId('guide');
+const adjustments = [...document.querySelectorAll('[data-change]')];
+const minuteLabels = [];
+const names = ['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+const modes = {
+  explore: ['Move the hands', 'Drag either hand or use the buttons. Watch how the short hand moves as the minutes pass.'],
+  read: ['What time is it?', 'Look at the short hand for the hour. Then count the minutes with the long hand. Pick the time you see.'],
+  set: ['Set the clock', 'Move the hands to match the time below. Then check your answer.']
+};
+let mode = 'explore';
+let time = 180;
+let exploration = time;
+let target = null;
+let solved = false;
+let score = 0;
+let drag = null;
+const wrap = (value, size) => ((value % size) + size) % size;
+const hour = value => Math.floor(value / 60);
+const minute = value => value % 60;
+const format = value => (hour(value) || 12) + ':' + String(minute(value)).padStart(2, '0');
+function describe(value) {
+  const m = minute(value);
+  const h = names[hour(value)];
+  if (m === 0) return h + ' o’clock';
+  if (m === 15) return 'quarter past ' + h;
+  if (m === 30) return 'half past ' + h;
+  if (m === 45) return 'quarter to ' + names[(hour(value) + 1) % 12];
+  return m + (m === 1 ? ' minute' : ' minutes') + ' past ' + h;
+}
+function marker(label, radius, angle, className) {
+  const element = document.createElement('span');
+  element.className = className;
+  element.style.left = 50 + radius * Math.sin(angle) + '%';
+  element.style.top = 50 - radius * Math.cos(angle) + '%';
+  element.textContent = label;
+  face.append(element);
+  return element;
+}
+for (let i = 0; i < 60; i++) {
+  const tick = document.createElement('span');
+  tick.className = i % 5 === 0 ? 'tick major' : 'tick';
+  tick.style.setProperty('--angle', i * 6 + 'deg');
+  face.append(tick);
+  if (i % 5 === 0) {
+    const angle = i * Math.PI / 30;
+    marker(i / 5 || 12, 35.8, angle, 'number');
+    minuteLabels.push(marker(String(i).padStart(2, '0'), 25.3, angle, 'minute-label'));
+  }
+}
+function render() {
+  hourHand.style.setProperty('--angle', time / 2 + 'deg');
+  minuteHand.style.setProperty('--angle', minute(time) * 6 + 'deg');
+  byId('digital').textContent = format(time);
+  const words = describe(time);
+  byId('words').textContent = words[0].toUpperCase() + words.slice(1);
+  const frozen = mode === 'read' || solved;
+  hourHand.disabled = frozen;
+  minuteHand.disabled = frozen;
+  adjustments.forEach(button => { button.disabled = frozen; });
+  check.disabled = solved;
+  byId('score').textContent = 'Correct answers · ' + score;
+}
+function clearFeedback() {
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+}
+function setTime(value) {
+  if (solved || mode === 'read') return;
+  time = wrap(value, 720);
+  if (mode === 'explore') exploration = time;
+  clearFeedback();
+  render();
+}
+function minuteStep() {
+  return mode === 'set' ? Math.min(Number(level.value), 5) : 1;
+}
+function moveHand(amount) {
+  const step = Math.abs(amount) === 1 ? minuteStep() : 1;
+  setTime(time + amount * step);
+}
+adjustments.forEach(button => button.addEventListener('click', () => moveHand(Number(button.dataset.change))));
+document.querySelectorAll('[data-time]').forEach(button =>
+  button.addEventListener('click', () => setTime(Number(button.dataset.time)))
+);
+guide.addEventListener('change', () => minuteLabels.forEach(label => { label.hidden = !guide.checked; }));
+function angleAt(event) {
+  const rect = dial.getBoundingClientRect();
+  const x = event.clientX - rect.left - rect.width / 2;
+  const y = event.clientY - rect.top - rect.height / 2;
+  if (Math.hypot(x, y) < rect.width * .08) return null;
+  return wrap(Math.atan2(x, -y) * 180 / Math.PI, 360);
+}
+for (const [hand, increment] of [[hourHand, 60], [minuteHand, 1]]) {
+  hand.addEventListener('keydown', event => {
+    const direction = {ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1}[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    moveHand(direction * increment);
+  });
+  hand.addEventListener('pointerdown', event => {
+    if (drag || event.button !== 0) return;
+    const angle = angleAt(event);
+    if (angle === null) return;
+    hand.setPointerCapture(event.pointerId);
+    drag = {id: event.pointerId, angle, distance: 0, start: time};
+  });
+  hand.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    const angle = angleAt(event);
+    if (angle === null) return;
+    drag.distance += wrap(angle - drag.angle + 180, 360) - 180;
+    drag.angle = angle;
+    const step = increment === 60 ? 60 : minuteStep();
+    const degrees = increment === 60 ? 30 : step * 6;
+    setTime(drag.start + Math.round(drag.distance / degrees) * step);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    hand.addEventListener(event, e => { if (drag?.id === e.pointerId) drag = null; });
+  }
+}
+const random = count => Math.floor(Math.random() * count);
+function showChoices(step) {
+  const candidates = new Set([target, wrap(target + (random(2) ? 60 : -60), 720)]);
+  if (step < 60) candidates.add(wrap(target + (random(2) ? step : -step), 720));
+  while (candidates.size < 4) candidates.add(random(720 / step) * step);
+  const shuffled = [...candidates];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  choices.replaceChildren(...shuffled.map(value => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = format(value);
+    button.addEventListener('click', () => answer(value));
+    return button;
+  }));
+}
+function question() {
+  const step = Number(level.value);
+  const count = 720 / step;
+  const previous = target;
+  target = random(count) * step;
+  if (target === previous) target = wrap(target + step, 720);
+  solved = false;
+  clearFeedback();
+  if (mode === 'read') {
+    time = target;
+    showChoices(step);
+  } else {
+    time = target === 180 ? 0 : 180;
+    byId('target').textContent = 'Make it ' + format(target);
+  }
+  render();
+}
+function answer(value) {
+  if (solved) return;
+  if (value !== target) {
+    feedback.className = 'feedback retry';
+    feedback.textContent = mode === 'read'
+      ? 'Try again. Check the hour first, then count the minutes.'
+      : 'Try again. ' + (hour(value) === hour(target) ? 'You have the right hour. Check the long hand.' : 'Check the short hand for the hour.');
+    return;
+  }
+  solved = true;
+  score++;
+  feedback.className = 'feedback correct';
+  feedback.textContent = 'You got it! ' + format(target) + ' is ' + describe(target) + '.';
+  [...choices.children].forEach(button => { button.disabled = true; });
+  render();
+  next.focus();
+}
+function selectMode(value) {
+  mode = value;
+  solved = false;
+  clearFeedback();
+  document.querySelectorAll('[data-mode]').forEach(button =>
+    button.setAttribute('aria-pressed', button.dataset.mode === mode)
+  );
+  byId('heading').textContent = modes[mode][0];
+  byId('instruction').textContent = modes[mode][1];
+  byId('readout').hidden = mode !== 'explore';
+  byId('examples').hidden = mode !== 'explore';
+  byId('adjust').hidden = mode === 'read';
+  byId('practice').hidden = mode === 'explore';
+  choices.hidden = mode !== 'read';
+  byId('target').hidden = mode !== 'set';
+  check.hidden = mode !== 'set';
+  document.querySelectorAll('.step').forEach(label => { label.textContent = minuteStep(); });
+  if (mode === 'explore') {
+    time = exploration;
+    render();
+  } else {
+    question();
+  }
+}
+document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => selectMode(button.dataset.mode)));
+level.addEventListener('change', () => selectMode(mode));
+next.addEventListener('click', question);
+check.addEventListener('click', () => answer(time));
+render();
+</script>
+</body>
+</html>

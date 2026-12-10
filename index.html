@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123c33">
+<meta name="description" content="Practise maths, reading and telling the time.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./style.css">
+<title>Able-Flourish Learn</title>
+</head>
+<body>
+<header class="shell mast"><a class="brand" href="#home"><span class="brand-icon" aria-hidden="true">✦</span>Able-Flourish Learn</a><button id="install" class="quiet" hidden>Install app</button></header>
+<main class="shell" id="main">
+  <section id="home">
+    <div class="hero"><h1 tabindex="-1">Ready to practise?</h1><p>Choose an activity. Take it at your own pace.</p></div>
+    <div class="activities">
+      <a class="activity maths-card" href="#maths"><span class="illustration" aria-hidden="true"><b>+</b><b>−</b></span><span class="card-copy"><strong>Maths Club</strong><span>Add and subtract with tens and ones.</span></span></a>
+      <a class="activity reading-card" href="#reading"><span class="illustration" aria-hidden="true"><b>m</b><b>a</b><b>t</b></span><span class="card-copy"><strong>Reading Club</strong><span>Put letter sounds together to read words.</span></span></a>
+      <a class="activity clock-card" href="./clock/"><span class="illustration" aria-hidden="true"><i class="clock-art"></i></span><span class="card-copy"><strong>Clock Club</strong><span>Move the hands and learn to tell the time.</span></span></a>
+    </div>
+  </section>
+  <section id="maths" hidden>
+    <a class="back" href="#home">All activities</a>
+    <h1 tabindex="-1">Maths Club</h1>
+    <div class="lesson maths-lesson">
+      <div class="toolbar">
+        <label>Choose a lesson
+          <select id="math-level">
+            <option value="bridge">Crossing 10</option>
+            <option value="within">Tens and ones</option>
+            <option value="two">Two-digit practice</option>
+          </select>
+        </label>
+        <button class="quiet" id="math-help">Hear instructions</button>
+      </div>
+      <div class="math-body">
+        <div class="worksheet">
+          <p class="progress" id="math-progress"></p>
+          <h2 class="equation" id="equation"></h2>
+          <div id="visual"></div>
+        </div>
+        <div class="answer-panel">
+          <h2 id="math-prompt">Choose an answer</h2>
+          <div id="math-choices" class="choices"></div>
+          <div class="button-row">
+            <button id="hint" class="quiet">Show the counters</button>
+            <button id="math-next" class="primary" hidden>Next exercise</button>
+          </div>
+          <p class="feedback" id="math-feedback" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="reading" hidden>
+    <a class="back" href="#home">All activities</a>
+    <h1 tabindex="-1">Reading Club</h1>
+    <div class="lesson reading-lesson">
+      <div class="toolbar">
+        <p class="progress" id="reading-progress"></p>
+        <button class="quiet" id="reading-help">Hear instructions</button>
+      </div>
+      <div class="reading-body">
+        <h2 id="reading-title"></h2>
+        <p id="reading-instructions"></p>
+        <div class="letters" id="letters" aria-label="Word letters"></div>
+        <div id="reading-choices" class="choices" hidden></div>
+        <div class="button-row">
+          <button id="say-sounds" class="quiet">Play sounds slowly</button>
+          <button id="say-word" class="primary">Hear the word</button>
+          <button id="reading-next" class="quiet" hidden>Next word</button>
+        </div>
+        <p class="feedback" id="reading-feedback" role="status"></p>
+      </div>
+    </div>
+  </section>
+</main>
+<p id="audio-status" class="sr-only" role="status"></p>
+<script type="module" src="./app.js"></script>
+</body>
+</html>
