@@ -5,3 +5,5 @@
 .reading-line{color:var(--ink);font-size:clamp(1.55rem,5vw,2.2rem);font-weight:800;overflow-wrap:anywhere}.choices.sentence-choices{grid-template-columns:1fr}
 
 .reading-overview{margin:-6px 0 18px;font-weight:700}
+
+.audio-status:empty{display:none}.audio-status{padding-bottom:18px}.example-hint{margin-top:12px;padding:10px;border-radius:10px;background:#eaf2d5;color:var(--ink);font-weight:750}

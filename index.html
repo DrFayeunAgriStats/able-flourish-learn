@@ -35,13 +35,17 @@
             <option value="regroup">Regrouping to 60</option>
           </select>
         </label>
-        <button class="quiet" id="math-help">Hear instructions</button>
+        <div class="button-row">
+          <button type="button" class="primary" id="math-audio"><span aria-hidden="true">🔊</span> <span>Start with audio</span></button>
+          <button type="button" class="quiet" id="math-help"><span aria-hidden="true">↻</span> Replay instructions</button>
+        </div>
       </div>
       <div class="math-body">
         <div class="worksheet">
           <p class="progress" id="math-progress"></p>
           <h2 class="equation" id="equation"></h2>
           <div id="visual"></div>
+          <p id="math-example" class="example-hint" hidden></p>
         </div>
         <div class="answer-panel">
           <h2 id="math-prompt">Choose an answer</h2>
@@ -71,7 +75,10 @@
             <option value="sentences">Read short sentences</option>
           </select>
         </label>
-        <button class="quiet" id="reading-help">Hear instructions</button>
+        <div class="button-row">
+          <button type="button" class="primary" id="reading-audio"><span aria-hidden="true">🔊</span> <span>Start with audio</span></button>
+          <button type="button" class="quiet" id="reading-help"><span aria-hidden="true">↻</span> Replay instructions</button>
+        </div>
       </div>
       <div class="reading-body">
         <p class="progress" id="reading-progress"></p>
@@ -90,7 +97,7 @@
     </div>
   </section>
 </main>
-<p id="audio-status" class="sr-only" role="status"></p>
+<p id="audio-status" class="shell audio-status" role="status"></p>
 <script type="module" src="./app.js"></script>
 </body>
 </html>

@@ -4,49 +4,78 @@ const byId = id => document.getElementById(id);
 const sections = ['home', 'maths', 'reading'];
 let currentSection;
 let player;
+let cancelClip;
 let playback = 0;
+let spokenGuidance = false;
 
 function stopAudio() {
   playback++;
-  if (player) {
-    player.pause();
-    player.dispatchEvent(new Event('lesson-audio-stop'));
-    player = null;
-  }
-  document.querySelectorAll('[aria-current]').forEach(tile => tile.removeAttribute('aria-current'));
+  player?.pause();
+  cancelClip?.();
+  document.querySelectorAll('.letters [aria-current]').forEach(tile => tile.removeAttribute('aria-current'));
+  byId('audio-status').textContent = '';
 }
 
 async function playClips(clips, tiles = []) {
   stopAudio();
   const request = playback;
-  byId('audio-status').textContent = '';
+  player ??= new Audio();
   for (const [index, clip] of clips.entries()) {
     if (request !== playback) return;
     const tile = tiles[index];
     tile?.setAttribute('aria-current', 'true');
-    const audio = new Audio('./audio/' + clip + '.mp3');
-    player = audio;
     try {
       await new Promise((resolve, reject) => {
-        audio.addEventListener('ended', resolve, {once:true});
-        audio.addEventListener('lesson-audio-stop', resolve, {once:true});
-        audio.addEventListener('error', reject, {once:true});
-        audio.play().catch(reject);
+        const listeners = new AbortController();
+        const finish = handler => {
+          listeners.abort();
+          cancelClip = null;
+          handler();
+        };
+        cancelClip = () => finish(resolve);
+        player.src = './audio/' + clip + '.mp3';
+        player.addEventListener('ended', () => finish(resolve), {signal:listeners.signal});
+        player.addEventListener('error', () => finish(reject), {signal:listeners.signal});
+        player.play().catch(() => {
+          if (!listeners.signal.aborted) finish(reject);
+        });
       });
     } catch {
       if (request === playback) {
-        byId('audio-status').textContent = 'The audio could not play. Tap the audio button to try again.';
-        const feedback = currentSection === 'reading' ? 'reading-feedback' : 'math-feedback';
-        message(feedback, 'The audio could not play. Tap the audio button to try again.', 'retry');
+        byId('audio-status').textContent = 'Tap Replay instructions to try the audio again.';
       }
-      break;
+      return;
     } finally {
-      if (player === audio) {
-        player = null;
-        tile?.removeAttribute('aria-current');
-      }
+      if (request === playback) tile?.removeAttribute('aria-current');
     }
   }
+}
+
+function speakInstructions() {
+  if (currentSection === 'maths') playClips(['math-help']);
+  if (currentSection === 'reading') {
+    const step = currentReading()[readingIndex];
+    const clips = [readingModes[step.kind].audio];
+    if (step.options) clips.push(step.audio);
+    playClips(clips);
+  }
+}
+
+function speakOnEntry(section) {
+  if (spokenGuidance && currentSection === section) speakInstructions();
+}
+
+for (const subject of ['math', 'reading']) {
+  byId(subject + '-audio').addEventListener('click', () => {
+    spokenGuidance = !spokenGuidance;
+    for (const name of ['math', 'reading']) {
+      const button = byId(name + '-audio');
+      button.lastElementChild.textContent = spokenGuidance ? 'Turn off spoken guidance' : 'Start with audio';
+    }
+    if (spokenGuidance) speakInstructions();
+    else stopAudio();
+  });
+  byId(subject + '-help').addEventListener('click', speakInstructions);
 }
 
 function route() {
@@ -59,6 +88,7 @@ function route() {
     byId(currentSection).querySelector('h1').focus({preventScroll:true});
     scrollTo(0, 0);
   }
+  if (previous !== currentSection) speakOnEntry(currentSection);
 }
 window.addEventListener('hashchange', route);
 
@@ -150,9 +180,24 @@ function showModel(keepFocus = false) {
   if (keepFocus) (space.querySelector('button') || byId('math-choices').querySelector('button'))?.focus();
 }
 
+const workedExamples = {
+  bridge: ['9 + 2 = 9 + 1 + 1 = 11', '12 − 3 = 12 − 2 − 1 = 9'],
+  within: ['12 + 2 = 14', '15 − 3 = 12'],
+  two: ['21 + 12 = 33', '35 − 12 = 23'],
+  regroup: ['18 + 4 = 18 + 2 + 2 = 22', '21 − 3 = 21 − 1 − 2 = 18']
+};
+
+function revealCounters(focus = false) {
+  if (modelShown) return;
+  modelShown = true;
+  byId('hint').hidden = true;
+  showModel(focus);
+}
+
 function mathQuestion(focus = false) {
   const [first, delta] = getProblem();
   const result = first + delta;
+  let misses = 0;
   const total = maths[byId('math-level').value].length;
   mathSolved = false;
   moved = 0;
@@ -161,6 +206,7 @@ function mathQuestion(focus = false) {
   byId('equation').textContent = first + (delta < 0 ? ' − ' : ' + ') + Math.abs(delta) + ' = ?';
   byId('hint').hidden = modelShown;
   byId('math-next').hidden = true;
+  byId('math-example').hidden = true;
   message('math-feedback');
   showModel();
   const options = [result, result + 1, result - 1]
@@ -169,9 +215,19 @@ function mathQuestion(focus = false) {
   const container = byId('math-choices');
   choiceButtons(container, options.slice(rotation).concat(options.slice(0, rotation)), (value, button) => {
     if (value !== result) {
-      message('math-feedback', delta < 0 ? 'Try again. Take away the second number, then count what is left.' : 'Try again. Add the second number, then count both groups.', 'retry');
+      misses++;
+      revealCounters();
+      if (misses === 2) {
+        const example = byId('math-example');
+        const examples = workedExamples[byId('math-level').value];
+        example.textContent = 'Try this example · ' + examples[delta < 0 ? 1 : 0];
+        example.hidden = false;
+      }
+      message('math-feedback', delta < 0 ? 'Take away the second number, then count what is left.' : 'Add the second number, then count both groups.', 'retry');
+      if (spokenGuidance) playClips([delta < 0 ? 'math-take-away-hint' : 'math-add-hint']);
       return;
     }
+    stopAudio();
     mathSolved = true;
     moved = Math.abs(delta);
     showModel();
@@ -188,18 +244,14 @@ function mathQuestion(focus = false) {
     byId('equation').tabIndex = -1;
     byId('equation').focus();
   }
+  speakOnEntry('maths');
 }
-byId('hint').addEventListener('click', () => {
-  modelShown = true;
-  byId('hint').hidden = true;
-  showModel(true);
-});
+byId('hint').addEventListener('click', () => revealCounters(true));
 byId('math-level').addEventListener('change', () => { mathIndex = 0; mathQuestion(); });
 byId('math-next').addEventListener('click', () => {
   mathIndex = (mathIndex + 1) % maths[byId('math-level').value].length;
   mathQuestion(true);
 });
-byId('math-help').addEventListener('click', () => playClips(['math-help']));
 
 let readingIndex = 0;
 const readingLevels = Object.keys(reading);
@@ -300,11 +352,18 @@ function readingQuestion(focus = false) {
   }
 
   if (step.options) {
+    let misses = 0;
     choiceButtons(choices, step.options, (value, button) => {
       if (value !== step.answer) {
+        misses++;
         message('reading-feedback', mode.retry, 'retry');
+        if (spokenGuidance) {
+          const hint = step.kind === 'understand' ? step.audio.replace(/-question$/, '') : step.audio + '-sounds';
+          playClips(misses >= 2 ? [hint, step.audio] : [step.audio]);
+        }
         return;
       }
+      stopAudio();
       if (step.kind === 'spell') letters.firstElementChild.textContent = step.word;
       finishChoices(choices, button);
       const last = readingIndex === lesson.length - 1;
@@ -318,6 +377,7 @@ function readingQuestion(focus = false) {
     byId('reading-title').tabIndex = -1;
     byId('reading-title').focus();
   }
+  speakOnEntry('reading');
 }
 readingLevel.addEventListener('change', () => {
   readingIndex = 0;
@@ -343,9 +403,6 @@ byId('reading-next').addEventListener('click', () => {
 byId('reading-repeat').addEventListener('click', () => {
   readingIndex = 0;
   readingQuestion(true);
-});
-byId('reading-help').addEventListener('click', () => {
-  playClips([readingModes[currentReading()[readingIndex].kind].audio]);
 });
 
 let installPrompt;

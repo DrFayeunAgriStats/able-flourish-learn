@@ -1,10 +1,10 @@
 import { readingAudio } from './lessons.js';
 
-const cacheName = 'af-learn-3';
+const cacheName = 'af-learn-4';
 const assets = [
   './', './index.html', './style.css', './app.js', './lessons.js', './manifest.webmanifest',
   './clock/', './icon-192.png', './icon-512.png',
-  ...readingAudio.map(name => './audio/' + name + '.mp3')
+  ...[...readingAudio, 'math-add-hint', 'math-take-away-hint'].map(name => './audio/' + name + '.mp3')
 ];
 
 self.addEventListener('install', event => {
