@@ -1,9 +1,9 @@
 import { readingAudio } from './lessons.js';
 
-const cacheName = 'af-learn-4';
+const cacheName = 'af-learn-5';
 const assets = [
   './', './index.html', './style.css', './app.js', './lessons.js', './manifest.webmanifest',
-  './clock/', './icon-192.png', './icon-512.png',
+  './clock/', './primer/', './primer/assets/primer.js', './primer/assets/styles-DkUF1J2d.css', './icon-192.png', './icon-512.png',
   ...[...readingAudio, 'math-add-hint', 'math-take-away-hint'].map(name => './audio/' + name + '.mp3')
 ];
 

@@ -1,0 +1,8 @@
+{
+  "name":"able-flourish-learn",
+  "private":true,
+  "type":"module",
+  "scripts":{"build":"node scripts/build.mjs","test":"node --experimental-strip-types tests/smoke.mjs"},
+  "dependencies":{"react":"19.2.0","react-dom":"19.2.0","lucide-react":"0.510.0"},
+  "devDependencies":{"esbuild":"0.25.12","playwright":"1.57.0"}
+}
