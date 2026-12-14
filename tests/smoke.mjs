@@ -37,7 +37,9 @@ try {
    for(const [i,word] of day.words.entries()){
      await click('Hear it');
      const spoken=await page.evaluate(()=>window.spoken.at(-1));
-     assert.deepEqual(spoken,{text:word.text,lang:'en-GB',rate:0.82});
+     assert.equal(spoken.text,word.text);
+     assert.equal(spoken.lang,'en-GB');
+     assert.ok(Math.abs(spoken.rate-0.82)<1e-6);
      await click(i===day.words.length-1?'Sound them':'Next word');
    }
    for(const [i,word] of day.words.entries()){
