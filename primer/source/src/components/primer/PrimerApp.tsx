@@ -12,6 +12,7 @@ import {
   type Progress,
 } from "@/lib/primer/progress";
 import { FinishCard, Lesson } from "@/components/primer/Lesson";
+import { WordPractice } from "@/components/primer/WordPractice";
 import { WordPicture } from "@/components/primer/icons";
 import { speak } from "@/lib/primer/speech";
 
@@ -19,6 +20,7 @@ type Screen =
   | { name: "home" }
   | { name: "guide" }
   | { name: "bank" }
+  | { name: "practice" }
   | { name: "lesson"; day: number }
   | { name: "finish"; day: number; stars: 1 | 2 | 3 };
 
@@ -56,10 +58,13 @@ export function PrimerApp() {
     return (
       <Lesson
         dayNumber={screen.day}
+        checkpoint={progress.checkpoints?.[String(screen.day)]}
+        onCheckpoint={(checkpoint) => setProgress(current => ({...current, checkpoints: {...current.checkpoints, [String(screen.day)]: checkpoint}}))}
         onExit={() => setScreen({ name: "home" })}
         onFinish={(stars, misses) => {
           setProgress((current) => ({
             ...current,
+            checkpoints: Object.fromEntries(Object.entries(current.checkpoints ?? {}).filter(([key]) => key !== String(screen.day))),
             results: {
               ...current.results,
               [String(screen.day)]: {
@@ -93,6 +98,8 @@ export function PrimerApp() {
     }} />;
   }
 
+  if (screen.name === "practice") return <WordPractice progress={progress} onBack={() => setScreen({name:"home"})} />;
+
   if (screen.name === "bank") {
     return <WordBank progress={progress} onBack={() => setScreen({ name: "home" })} />;
   }
@@ -103,6 +110,7 @@ export function PrimerApp() {
       onOpen={(day) => setScreen({ name: "lesson", day })}
       onGuide={() => setScreen({ name: "guide" })}
       onBank={() => setScreen({ name: "bank" })}
+      onPractice={() => setScreen({name:"practice"})}
     />
   );
 }
@@ -121,7 +129,7 @@ function NameGate({
       <p className="text-sm font-bold tracking-wide text-primary">A thirty-day book</p>
       <h1 className="mt-2 font-display text-5xl leading-none text-ink">Star Primer</h1>
       <p className="mt-4 max-w-sm text-lg text-ink">
-        Two-letter words first. By day 30, five-letter words, a sentence to copy, and a story to read.
+        Learn 10 words a day to start, then build to 16. Listen, spell, write and read at your own pace.
       </p>
       <form
         className="mt-8 rounded-3xl bg-card p-5 shadow-sm"
@@ -159,11 +167,13 @@ function Home({
   onOpen,
   onGuide,
   onBank,
+  onPractice,
 }: {
   progress: Progress;
   onOpen: (day: number) => void;
   onGuide: () => void;
   onBank: () => void;
+  onPractice: () => void;
 }) {
   const today = nextDay(progress);
   const doneCount = DAYS.filter((day) => isDayDone(progress, day.day)).length;
@@ -193,14 +203,14 @@ function Home({
         <p className="mt-2 text-base leading-relaxed">
           {finished
             ? "Every day can be opened again. The words stay."
-            : `${plan.family}. About ten minutes: look, sound, spell, write, read.`}
+            : `${plan.words.length} words today · Morning: revise, look, sound. Afternoon: spell, write, read.`}
         </p>
         <button
           type="button"
           onClick={() => onOpen(today)}
           className="mt-4 inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 font-bold text-primary-ink"
         >
-          {finished ? "Replay day 30" : isDayDone(progress, today) ? "Practice again" : "Start today’s lesson"}
+          {progress.checkpoints?.[String(today)] ? "Resume today’s lesson" : finished ? "Replay day 30" : isDayDone(progress, today) ? "Practice again" : "Start today’s lesson"}
         </button>
       </section>
 
@@ -220,6 +230,9 @@ function Home({
           Word bank · {doneCount === 0 ? "empty yet" : `${doneCount} days`}
         </button>
       </div>
+
+      <button type="button" onClick={onPractice} className="mt-3 min-h-12 rounded-2xl bg-primary px-4 font-bold text-primary-ink">Word practice</button>
+      <p className="mt-3 text-sm text-muted">Pause between stages to finish later. Your completed stages and stars stay on this device.</p>
 
       <div className="mt-8 space-y-6">
         {WEEKS.map((week) => (
@@ -289,7 +302,7 @@ function Guide({
           a child can win: two letters, then a family of three, then four, then five.
         </p>
         <p>
-          Each day uses the same five moves, so the child spends effort on the word, not on a new game.
+          Each day starts with a short revision, then uses the same five moves, so the child spends effort on the word, not on a new game.
           Look at it. Sound it. Spell it. Cover the line and write it. Read it in a sentence.
         </p>
         <p>
@@ -299,11 +312,10 @@ function Guide({
           push, the way the mouth actually says them.
         </p>
         <p>
-          Ten to fifteen minutes with {name}, every day for a month, is the plan. Sit beside them. Let
-          them press Hear it. Do not spell the word for them on the first try.
+          Holiday routine for {name}: try two short sessions, morning revision, looking and sounding, then afternoon spelling, sentence writing and reading. Start with about 20 minutes per session, take breaks and continue later as needed. Sit beside them and let them press Hear it. Do not spell the word for them on the first try.
         </p>
         <p>
-          At the end of the month they can read and write the words in this book, from{" "}
+          The goal is to grow comfortable reading and writing the words in this book, from{" "}
           <span className="font-bold">am</span> to <span className="font-bold">write</span>, and copy a
           short line. That is a real start. Keep a little reading aloud together after day 30.
         </p>

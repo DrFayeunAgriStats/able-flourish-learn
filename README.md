@@ -24,3 +24,14 @@ No server, database, authentication service or additional hosting is required.
 The original three clubs are copied unchanged except for the homepage link
 and service-worker precache list/version. Run `npx playwright install chromium`
 and `npm test` with the local HTTP server running for browser regression tests.
+
+## Holiday programme
+Days 1–7 teach 10 words daily, days 8–14 teach 12, days 15–21 teach 14, and
+days 22–30 teach 16 (396 entries, with intentional repetition). Day 1 begins
+with a four-word warm-up; subsequent days revise six words from earlier lessons.
+The morning session covers revision, recognition and sounds. In the afternoon,
+spell, copy a sentence and read. Use Pause & return to save the current stage;
+an unfinished stage starts again when resumed. Word practice lets learners
+repeat an unlocked day or a selected word, with hints and no star penalty.
+Previously earned stars/completed days remain unchanged; reopen them to practise
+the added vocabulary. Voice settings remain exactly as before.
