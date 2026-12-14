@@ -8,14 +8,17 @@ import {
   Star,
   Volume2,
 } from "lucide-react";
-import { getDay, type DayPlan, type WordItem } from "@/lib/primer/curriculum";
-import { starsFor } from "@/lib/primer/progress";
+import { getDay, revisionWords, type DayPlan, type WordItem } from "@/lib/primer/curriculum";
+import { starsFor, type LessonStep, type LessonCheckpoint } from "@/lib/primer/progress";
 import { speak, stopSpeak } from "@/lib/primer/speech";
 import { WordPicture } from "@/components/primer/icons";
 
-type Step = "look" | "blend" | "spell" | "write" | "read";
+import { PracticeRound } from "@/components/primer/WordPractice";
+
+type Step = LessonStep;
 
 const STEPS: { id: Step; label: string }[] = [
+  { id: "revision", label: "Revise" },
   { id: "look", label: "Look" },
   { id: "blend", label: "Sound" },
   { id: "spell", label: "Spell" },
@@ -58,14 +61,21 @@ export function Lesson({
   dayNumber,
   onExit,
   onFinish,
+  checkpoint,
+  onCheckpoint,
 }: {
   dayNumber: number;
+  checkpoint?: LessonCheckpoint;
+  onCheckpoint: (checkpoint: LessonCheckpoint) => void;
   onExit: () => void;
   onFinish: (stars: 1 | 2 | 3, misses: number) => void;
 }) {
   const day = getDay(dayNumber);
-  const [step, setStep] = useState<Step>("look");
-  const [misses, setMisses] = useState(0);
+  const [step, setStep] = useState<Step>(checkpoint?.step ?? "revision");
+  const [misses, setMisses] = useState(checkpoint?.misses ?? 0);
+  const review = useMemo(() => revisionWords(dayNumber), [dayNumber]);
+  function advance(next: Step) { stopSpeak(); setStep(next); onCheckpoint({step: next, misses}); }
+  function miss() { const count = misses + 1; setMisses(count); onCheckpoint({step, misses: count}); }
 
   useEffect(() => () => stopSpeak(), []);
 
@@ -86,7 +96,7 @@ export function Lesson({
         </div>
       </header>
 
-      <ol className="mb-5 grid grid-cols-5 gap-1.5" aria-label="Lesson steps">
+      <ol className="mb-5 grid grid-cols-3 gap-1.5 sm:grid-cols-6" aria-label="Lesson steps">
         {STEPS.map((item, index) => {
           const current = STEPS.findIndex((entry) => entry.id === step);
           const state = index < current ? "done" : index === current ? "now" : "later";
@@ -111,31 +121,37 @@ export function Lesson({
       <p className="mb-4 rounded-2xl bg-card px-4 py-3 text-sm leading-relaxed text-ink shadow-sm">
         {day.coach}
       </p>
+      <p className="mb-4 text-sm font-bold text-muted">{day.words.length} daily words · {step === "revision" || step === "look" || step === "blend" ? "Morning: revise, look and sound" : "Afternoon: spell, write and read"}</p>
+      <button type="button" onClick={() => { onCheckpoint({step, misses}); onExit(); }} className="mb-4 self-start rounded-full bg-card px-4 py-2 text-sm font-bold text-primary shadow-sm">Pause &amp; return</button>
+      {step === "revision" && (<>
+        <h2 className="mb-2 font-display text-2xl text-ink">{dayNumber === 1 ? "Day 1 warm-up" : "Daily revision"}</h2>
+        <PracticeRound words={review} pool={dayNumber === 1 ? day.words : [...getDay(dayNumber - 1).words, ...review]} onDone={() => advance("look")} doneLabel="Start new words" />
+      </>)}
 
       {step === "look" ? (
-        <LookStep day={day} onNext={() => setStep("blend")} />
+        <LookStep day={day} onNext={() => advance("blend")} />
       ) : null}
       {step === "blend" ? (
-        <BlendStep day={day} onNext={() => setStep("spell")} />
+        <BlendStep day={day} onNext={() => advance("spell")} />
       ) : null}
       {step === "spell" ? (
         <SpellStep
           day={day}
-          onMiss={() => setMisses((count) => count + 1)}
-          onNext={() => setStep("write")}
+          onMiss={miss}
+          onNext={() => advance("write")}
         />
       ) : null}
       {step === "write" ? (
         <WriteStep
           day={day}
-          onMiss={() => setMisses((count) => count + 1)}
-          onNext={() => setStep("read")}
+          onMiss={miss}
+          onNext={() => advance("read")}
         />
       ) : null}
       {step === "read" ? (
         <ReadStep
           day={day}
-          onMiss={() => setMisses((count) => count + 1)}
+          onMiss={miss}
           onNext={() => onFinish(starsFor(misses), misses)}
         />
       ) : null}

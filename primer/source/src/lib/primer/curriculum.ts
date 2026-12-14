@@ -1,4 +1,5 @@
 import type { WordIcon } from "@/components/primer/icons";
+import { HOLIDAY_WORDS } from "./holidayWords.ts";
 
 export type WordItem = {
   text: string;
@@ -25,23 +26,23 @@ export type DayPlan = {
 export const WEEKS = [
   {
     week: 1,
-    title: "Two-letter words",
-    blurb: "Look and say. These short words open almost every sentence.",
+    title: "Little words and short words",
+    blurb: "10 words a day. Start with two-letter words and build related short words.",
   },
   {
     week: 2,
     title: "Three-letter words",
-    blurb: "Sound each letter, then slide the sounds into one word.",
+    blurb: "12 words a day. Practise short-vowel word families.",
   },
   {
     week: 3,
     title: "Four-letter words",
-    blurb: "The same families, now with blends: sh, st, oo, ay.",
+    blurb: "14 words a day. Meet common blends and four-letter words.",
   },
   {
     week: 4,
-    title: "Five-letter words",
-    blurb: "Chunk the word, write a line, then read a little story.",
+    title: "Longer words and fluent reading",
+    blurb: "16 words a day, including five-letter words and a few longer familiar words.",
   },
 ] as const;
 
@@ -75,7 +76,7 @@ export const DAYS: DayPlan[] = [
     week: 1,
     title: "Words with i",
     family: "in · it · is · if",
-    coach: "These four words show up all day. Say them until they feel easy.",
+    coach: "These short words show up all day. Say them until they feel easy.",
     words: [
       w("in", ["i", "n"], "In the cup."),
       w("it", ["i", "t"], "It is a bug.", "Bug"),
@@ -540,6 +541,44 @@ export const DAYS: DayPlan[] = [
     ],
   },
 ];
+
+// Preserve every original word and its illustration. Reuse familiar icons where available.
+const originalIcons = new Map(DAYS.flatMap(day => day.words).filter(word => word.icon).map(word => [word.text, word.icon!]));
+const extraIcons: Partial<Record<string, WordIcon>> = {
+  bag: "Backpack", cup: "GlassWater", bee: "Bug", pen: "Pencil", dog: "Dog",
+  cat: "Cat", bed: "Bed", sun: "Sun", moon: "Moon", desk: "Table",
+  seat: "Armchair", sofa: "Armchair", leaf: "Leaf", hill: "Mountain",
+  clap: "Hand", foot: "Footprints", shop: "House", heart: "Heart",
+  cloud: "Cloud", storm: "CloudRain", books: "BookOpen", board: "School",
+  chalk: "Pencil", story: "BookOpen", candy: "Candy", chick: "Bird",
+  eagle: "Bird", school: "School"
+};
+// Group common written sound patterns; irregular words are practised whole.
+function partsFor(text: string): string[] {
+  return text.match(/sh|ch|th|ph|wh|ck|ng|ee|oo|ai|ay|ea|oa|oi|oy|ou|ow|ar|or|er|ir|ur|./g) ?? [text];
+}
+for (const day of DAYS) {
+  const extras = HOLIDAY_WORDS[day.day - 1].split("|").map(entry => {
+    const [raw, meaning] = entry.split(":");
+    const sight = raw.endsWith("*");
+    const text = sight ? raw.slice(0, -1) : raw;
+    return w(text, sight ? [text] : partsFor(text), meaning, originalIcons.get(text) ?? extraIcons[text], sight);
+  });
+  day.words.push(...extras);
+  const expected = [10, 12, 14, 16][day.week - 1];
+  if (day.words.length !== expected || new Set(day.words.map(word => word.text)).size !== expected) {
+    throw new Error(`Holiday word count or duplicate on day ${day.day}`);
+  }
+}
+
+/** A short warm-up on Day 1, then spaced revision of completed earlier days. */
+export function revisionWords(day: number): WordItem[] {
+  if (day === 1) return DAYS[0].words.slice(0, 4);
+  const yesterday = getDay(day - 1).words;
+  const earlier = getDay(Math.max(1, day - 3)).words;
+  const candidates = [...yesterday.slice(0, 3), ...earlier.slice(4, 7), ...yesterday];
+  return [...new Map(candidates.map(word => [word.text, word])).values()].slice(0, 6);
+}
 
 export function getDay(day: number) {
   const plan = DAYS.find((item) => item.day === day);

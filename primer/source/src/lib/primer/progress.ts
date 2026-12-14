@@ -4,9 +4,13 @@ export type DayResult = {
   completedAt: string;
 };
 
+export type LessonStep = "revision" | "look" | "blend" | "spell" | "write" | "read";
+export type LessonCheckpoint = { step: LessonStep; misses: number };
+
 export type Progress = {
   name: string;
   results: Record<string, DayResult>;
+  checkpoints?: Record<string, LessonCheckpoint>;
 };
 
 export const PROGRESS_KEY = "star-primer-progress";
@@ -25,6 +29,7 @@ export function loadProgress(): Progress {
     return {
       name: typeof parsed.name === "string" ? parsed.name.slice(0, 24) : "",
       results: parsed.results ?? {},
+      checkpoints: parsed.checkpoints && typeof parsed.checkpoints === "object" ? parsed.checkpoints : {},
     };
   } catch {
     return emptyProgress();
